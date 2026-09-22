@@ -9,11 +9,8 @@ from datetime import datetime
 # ============================================================
 
 customer_ids = [
-    "C1001",
-    "C1002",
-    "C1003",
-    "C1004",
-    "C1005"
+    f"C{i}"
+    for i in range(1001, 2001)
 ]
 
 cities = [
@@ -436,30 +433,18 @@ def choose_event_type(customer_id):
 
 
 # ============================================================
-# 10. MAIN EVENT LOOP
+# 10. GENERATE ONE EVENT
 # ============================================================
 
-while True:
+def generate_event():
 
-    # --------------------------------------------------------
-    # Select customer
-    # --------------------------------------------------------
+    global event_number
 
     customer_id = random.choice(customer_ids)
 
-    # --------------------------------------------------------
-    # Select an event that is valid for current state
-    # --------------------------------------------------------
-
     event_type = choose_event_type(customer_id)
 
-    # Customer always stays in the same city.
     city = customer_profiles[customer_id]["city"]
-
-
-    # --------------------------------------------------------
-    # Default values
-    # --------------------------------------------------------
 
     order_id = None
     product_id = None
@@ -467,21 +452,13 @@ while True:
     unit_price = None
     total_amount = None
     payment_method = None
+    payment_attempts = None
     items = None
 
 
-    # ========================================================
-    # LOGIN
-    # ========================================================
-
     if event_type == "login":
-
         pass
 
-
-    # ========================================================
-    # PRODUCT VIEW
-    # ========================================================
 
     elif event_type == "product_view":
 
@@ -489,10 +466,6 @@ while True:
 
         unit_price = products[product_id]["price"]
 
-
-    # ========================================================
-    # ADD TO CART
-    # ========================================================
 
     elif event_type == "add_to_cart":
 
@@ -502,53 +475,32 @@ while True:
 
         unit_price = products[product_id]["price"]
 
-        # Create customer's cart if it doesn't exist.
         if customer_id not in cart:
             cart[customer_id] = {}
 
-        # Product already exists in cart.
         if product_id in cart[customer_id]:
-
             cart[customer_id][product_id] += quantity
-
-        # Product is being added for the first time.
         else:
-
             cart[customer_id][product_id] = quantity
 
 
-    # ========================================================
-    # REMOVE FROM CART
-    # ========================================================
-
     elif event_type == "remove_from_cart":
 
-        # Choose a product that actually exists
-        # in the customer's cart.
         product_id = random.choice(
             list(cart[customer_id].keys())
         )
 
-        # Current quantity in cart.
         max_quantity = cart[customer_id][product_id]
 
-        # Remove between 1 and current quantity.
         quantity = random.randint(1, max_quantity)
 
         unit_price = products[product_id]["price"]
 
-        # Reduce cart quantity.
         cart[customer_id][product_id] -= quantity
 
-        # If nothing remains, remove the product completely.
         if cart[customer_id][product_id] == 0:
-
             del cart[customer_id][product_id]
 
-
-    # ========================================================
-    # ORDER PLACED
-    # ========================================================
 
     elif event_type == "order_placed":
 
@@ -560,10 +512,8 @@ while True:
 
         items = order["items"]
 
+        payment_attempts = order["payment_attempts"]
 
-    # ========================================================
-    # PAYMENT SUCCESS / FAILURE
-    # ========================================================
 
     elif event_type in ["payment_success", "payment_failed"]:
 
@@ -587,6 +537,8 @@ while True:
 
         order["payment_attempts"] += 1
 
+        payment_attempts = order["payment_attempts"]
+
         if event_type == "payment_success":
 
             order["status"] = "paid"
@@ -601,9 +553,6 @@ while True:
 
                 order["status"] = "payment_failed"
 
-        # ========================================================
-        # ORDER PACKED
-        # ========================================================
 
     elif event_type == "order_packed":
 
@@ -615,10 +564,8 @@ while True:
 
         total_amount = orders[order_id]["total_amount"]
 
+        payment_attempts = orders[order_id]["payment_attempts"]
 
-    # ========================================================
-    # ORDER SHIPPED
-    # ========================================================
 
     elif event_type == "order_shipped":
 
@@ -630,10 +577,8 @@ while True:
 
         total_amount = orders[order_id]["total_amount"]
 
+        payment_attempts = orders[order_id]["payment_attempts"]
 
-    # ========================================================
-    # ORDER DELIVERED
-    # ========================================================
 
     elif event_type == "order_delivered":
 
@@ -645,10 +590,8 @@ while True:
 
         total_amount = orders[order_id]["total_amount"]
 
+        payment_attempts = orders[order_id]["payment_attempts"]
 
-    # ========================================================
-    # ORDER CANCELLED
-    # ========================================================
 
     elif event_type == "order_cancelled":
 
@@ -666,10 +609,8 @@ while True:
 
         total_amount = orders[order_id]["total_amount"]
 
+        payment_attempts = orders[order_id]["payment_attempts"]
 
-    # ========================================================
-    # COMPLAINT
-    # ========================================================
 
     elif event_type == "complaint":
 
@@ -695,10 +636,8 @@ while True:
 
         quantity = 1
 
+        payment_attempts = order["payment_attempts"]
 
-    # ========================================================
-    # RETURN REQUESTED
-    # ========================================================
 
     elif event_type == "return_requested":
 
@@ -710,10 +649,8 @@ while True:
 
         total_amount = orders[order_id]["total_amount"]
 
+        payment_attempts = orders[order_id]["payment_attempts"]
 
-    # ========================================================
-    # REFUND PROCESSED
-    # ========================================================
 
     elif event_type == "refund_processed":
 
@@ -725,13 +662,8 @@ while True:
 
         total_amount = orders[order_id]["total_amount"]
 
-
-    # ========================================================
-    # FINAL EVENT JSON
-    # ========================================================
-    payment_attempts = None
-    if order_id is not None and order_id in orders:
         payment_attempts = orders[order_id]["payment_attempts"]
+
 
     event = {
         "event_id": f"E{event_number}",
@@ -749,18 +681,6 @@ while True:
         "items": items
     }
 
-
-    # ========================================================
-    # OUTPUT
-    # ========================================================
-
-    print(json.dumps(event, indent=2))
-
-
-    # ========================================================
-    # NEXT EVENT
-    # ========================================================
-
     event_number += 1
 
-    time.sleep(2)
+    return event
