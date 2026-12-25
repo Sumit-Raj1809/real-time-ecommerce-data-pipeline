@@ -51,6 +51,7 @@ def get_config():
         "watermark_delay": os.getenv("WATERMARK_DELAY", "10 minutes"),
         "window_duration": os.getenv("WINDOW_DURATION", "5 minutes"),
         "slide_duration": os.getenv("SLIDE_DURATION", "1 minute"),
+        "shuffle_partitions": os.getenv("SPARK_SHUFFLE_PARTITIONS", "8"),
         "enable_console_sink": os.getenv("ENABLE_CONSOLE_SINK", "false").lower() == "true",
     }
 
@@ -87,6 +88,8 @@ def main():
     spark = (
         SparkSession.builder
         .appName("ECommerceKafkaStreaming")
+        .config("spark.sql.shuffle.partitions", cfg["shuffle_partitions"])
+        .config("spark.ui.enabled", "false")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
@@ -201,10 +204,12 @@ def main():
         queries.append(console_query)
 
     print(
-        f"Streaming started from '{cfg['kafka_topic']}' ({cfg['kafka_bootstrap_servers']}).\n"
+        f"Streaming started from '{cfg['kafka_topic']}' ({cfg['kafka_bootstrap_servers']}, "
+        f"startingOffsets={cfg['kafka_starting_offsets']}, shuffle_partitions={cfg['shuffle_partitions']}).\n"
         f"  Events:       {cfg['processed_events_path']}\n"
         f"  City metrics: {cfg['city_metrics_path']}\n"
-        f"  Dead letter:  {cfg['dead_letter_path']}"
+        f"  Dead letter:  {cfg['dead_letter_path']}",
+        flush=True,
     )
 
     try:

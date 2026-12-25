@@ -1,0 +1,47 @@
+{
+  "trained_at": "2026-12-25T08:59:48.692917",
+  "input": "/opt/app/historical_events.jsonl",
+  "model_output": "/opt/app/models/purchase_propensity",
+  "cutoff_ratio": 0.8,
+  "include_city": false,
+  "best_model": "LogisticRegression",
+  "metrics": {
+    "LogisticRegression": {
+      "roc_auc": 0.6974969474969475,
+      "pr_auc": 0.7665052217933751,
+      "accuracy": 0.6666666666666666,
+      "f1": 0.6658145004601699,
+      "precision": 0.6650904605263157,
+      "recall": 0.6666666666666666
+    },
+    "RandomForest": {
+      "roc_auc": 0.6906796906796906,
+      "pr_auc": 0.7422228336773363,
+      "accuracy": 0.7107843137254902,
+      "f1": 0.6865907015900494,
+      "precision": 0.712989948254327,
+      "recall": 0.7107843137254902
+    },
+    "GBTClassifier": {
+      "roc_auc": 0.5890313390313391,
+      "pr_auc": 0.6649844227603575,
+      "accuracy": 0.6127450980392157,
+      "f1": 0.6101006640706119,
+      "precision": 0.6081804257831963,
+      "recall": 0.6127450980392157
+    }
+  },
+  "insight_type": "coefficients",
+  "top_features": {
+    "order_rate": 2.2717605980347138,
+    "orders_per_browse": -1.1674196420771037,
+    "payment_failure_rate": 0.5191327703010079,
+    "browse_to_cart_rate": 0.432067829838401,
+    "view_to_cart_rate": 0.28506556096856206,
+    "cart_to_order_rate": -0.16587731320275786,
+    "cancelled_orders": 0.13460613131983976,
+    "returns": 0.10419880743337542,
+    "payment_failures": 0.0494264695961422,
+    "cart_additions": 0.03922414882425013
+  }
+}

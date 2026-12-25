@@ -53,6 +53,7 @@ def get_config():
             "SCORING_OUTPUT_PATH", "hdfs://localhost:9000/ecommerce/processed/customer_scores"
         ),
         "scoring_checkpoint": f"{checkpoint_base}/customer_scores",
+        "shuffle_partitions": os.getenv("SPARK_SHUFFLE_PARTITIONS", "8"),
         "enable_console_sink": os.getenv("ENABLE_CONSOLE_SINK", "false").lower() == "true",
     }
 
@@ -154,12 +155,14 @@ def main():
     spark = (
         SparkSession.builder
         .appName("ECommerceRealTimeMLScoring")
+        .config("spark.sql.shuffle.partitions", cfg["shuffle_partitions"])
+        .config("spark.ui.enabled", "false")
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("WARN")
 
     model = PipelineModel.load(cfg["model_path"])
-    print(f"Loaded PipelineModel from {cfg['model_path']}")
+    print(f"Loaded PipelineModel from {cfg['model_path']}", flush=True)
 
     # Pre-load historical baseline events for active customers in each micro-batch.
     raw_history = spark.read.json(cfg["raw_data_path"]).select(
@@ -169,7 +172,7 @@ def main():
         "total_amount",
         to_timestamp(col("timestamp")).alias("event_time"),
     ).cache()
-    print(f"Cached historical baseline events: {raw_history.count()}")
+    print(f"Cached historical baseline events: {raw_history.count()}", flush=True)
 
     stream_df = (
         spark.readStream
@@ -228,7 +231,7 @@ def main():
 
         scored.write.mode("append").parquet(cfg["scoring_output_path"])
         if cfg["enable_console_sink"]:
-            print(f"\n--- Scored Batch {batch_id} ---")
+            print(f"\n--- Scored Batch {batch_id} ---", flush=True)
             scored.show(20, truncate=False)
 
     query = (

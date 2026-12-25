@@ -41,7 +41,36 @@ flowchart LR
     └── test_event_generator.py        # Unit tests for schema, lifecycle & timestamps
 ```
 
-## Setup
+## Docker Quick Start (Recommended on Windows)
+
+Run **Kafka + Spark** in Linux containers so you do not need `winutils.exe`, `HADOOP_HOME`, or a separate Kafka/HDFS install.
+
+1. Start **Docker Desktop**, then run:
+   ```bash
+   docker compose up -d --build
+   ```
+2. Train & **save** the ML model inside Linux Spark (writes straight to `./models/purchase_propensity`):
+   ```bash
+   docker compose exec spark /opt/spark/bin/spark-submit ml/train_model.py
+   ```
+3. Start **Spark Structured Streaming** in Terminal 1:
+   ```bash
+   docker compose exec spark /opt/spark/bin/spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 spark/spark_streaming.py
+   ```
+4. Start **Real-Time ML Scoring** in Terminal 2:
+   ```bash
+   docker compose exec spark /opt/spark/bin/spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 spark/spark_ml_scoring.py
+   ```
+5. Stream live events from VS Code (Windows) in Terminal 3:
+   ```bash
+   python producer/kafka_producer.py --interval 1.0
+   ```
+6. Stop everything when finished:
+   ```bash
+   docker compose down
+   ```
+
+## Local Setup (Without Docker)
 
 ```bash
 pip install -r requirements.txt
@@ -106,6 +135,24 @@ spark-submit \
   --packages org.apache.spark:spark-sql-kafka-0-10_2.13:<SPARK_VERSION> \
   spark/spark_ml_scoring.py
 ```
+
+## Live Dashboard (Streamlit)
+
+The dashboard in `dashboard/app.py` works in **two modes automatically**:
+- **Live mode (local)**: reads real-time Parquet files from `output/processed/` (`events`, `orders_by_city`, `customer_scores`, `dead_letter`) and `models/metrics.json`.
+- **Cloud Demo mode (Streamlit Community Cloud)**: generates a deterministic snapshot with `EventGenerator` and displays committed `dashboard/model_metrics.json` — so a live resume link always works with zero Kafka/Spark infrastructure.
+
+Run locally:
+```bash
+pip install -r dashboard/requirements.txt
+streamlit run dashboard/app.py
+```
+
+Deploy free on **Streamlit Community Cloud**:
+1. Push this repo to GitHub.
+2. Go to [share.streamlit.io](https://share.streamlit.io) → **New app**.
+3. Pick your repo, branch `main`, and set **Main file path** to `dashboard/app.py`.
+4. Click **Deploy** — put the generated URL on your resume!
 
 ## Running Tests
 
