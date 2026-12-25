@@ -1,5 +1,8 @@
-__pycache__/ 
-*.pyc 
-.env 
-venv/ 
+__pycache__/
+*.pyc
+.env
+venv/
 historical_events.jsonl
+models/
+output/
+checkpoints/
